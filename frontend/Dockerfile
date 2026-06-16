@@ -20,8 +20,8 @@ FROM nginx:alpine
 # Copy build artifacts to Nginx server root
 COPY --from=builder /app/dist/frontend/browser /usr/share/nginx/html
 
-# Replace Nginx default port 80 with 8080 (required by Cloud Run)
-RUN sed -i 's/listen\(.*\)80;/listen 8080;/g' /etc/nginx/conf.d/default.conf
+# Copy custom Nginx configuration
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Expose server port
 EXPOSE 8080
