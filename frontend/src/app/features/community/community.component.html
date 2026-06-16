@@ -64,7 +64,7 @@
         <div class="row-details">
           <h4>{{ item.name }} <span *ngIf="item.isUser" class="you-tag">(You)</span></h4>
           <div class="row-badges">
-            <span *ngFor="let b of item.badges" class="mini-badge-dot" [class]="b"></span>
+            <span *ngFor="let b of item.badges" class="mini-badge-dot" [class]="b" role="img" [attr.aria-label]="b + ' badge'" [title]="b + ' badge'"></span>
           </div>
         </div>
 

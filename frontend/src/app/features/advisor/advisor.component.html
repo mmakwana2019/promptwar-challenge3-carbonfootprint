@@ -18,7 +18,7 @@
   </div>
 
   <!-- LOADING STATE -->
-  <div *ngIf="isRegenerating()" class="loading-state glass-panel">
+  <div *ngIf="isRegenerating()" class="loading-state glass-panel" aria-live="polite" role="status">
     <div class="ai-wave">
       <div class="wave-bar"></div>
       <div class="wave-bar"></div>
@@ -68,11 +68,11 @@
             </div>
 
             <div class="card-actions">
-              <button class="btn-reject" (click)="rejectAction(rec)" title="Dismiss recommendation">
-                <span class="material-symbols-outlined">close</span>
+              <button class="btn-reject" (click)="rejectAction(rec)" aria-label="Dismiss recommendation" title="Dismiss recommendation">
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
               </button>
               <button class="btn-accept" (click)="acceptAction(rec)">
-                <span class="material-symbols-outlined">check</span>
+                <span class="material-symbols-outlined" aria-hidden="true">check</span>
                 <span>Accept Action</span>
               </button>
             </div>

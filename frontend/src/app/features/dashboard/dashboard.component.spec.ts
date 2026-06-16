@@ -108,4 +108,54 @@ describe('DashboardComponent', () => {
     carbonService.entries.set([]);
     expect(component.drawTrendChart()).toBeUndefined();
   });
+
+  it('should handle missing user profile on init', () => {
+    carbonService.userProfile.set(null);
+    component.ngOnInit();
+    expect(component.goalPercent).toBe(20);
+    expect(component.goalTarget).toBe(4000);
+  });
+
+  it('should use default values if goals properties are missing or falsy', () => {
+    const profileWithoutGoals = {
+      uid: 'mock-uid-12345',
+      displayName: 'Alex',
+      email: 'alex@test.com',
+      createdAt: new Date(),
+      region: 'US',
+      goals: {
+        targetPercent: 0,
+        targetCO2e: 0,
+        targetDate: ''
+      },
+      averageCO2e: 0
+    };
+    carbonService.userProfile.set(profileWithoutGoals);
+    component.ngOnInit();
+    expect(component.goalPercent).toBe(20);
+    expect(component.goalTarget).toBe(4000);
+  });
+
+  it('should not throw and handle null user profile when updating goals', fakeAsync(() => {
+    carbonService.userProfile.set(null);
+    component.updateGoals();
+    tick(500);
+    expect(component.isSavingGoal).toBeFalse();
+  }));
+
+  it('should use default values if goals object is completely missing', () => {
+    const profileNoGoals = {
+      uid: 'mock-uid-12345',
+      displayName: 'Alex',
+      email: 'alex@test.com',
+      createdAt: new Date(),
+      region: 'US',
+      goals: undefined as any,
+      averageCO2e: 0
+    };
+    carbonService.userProfile.set(profileNoGoals);
+    component.ngOnInit();
+    expect(component.goalPercent).toBe(20);
+    expect(component.goalTarget).toBe(4000);
+  });
 });

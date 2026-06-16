@@ -114,4 +114,77 @@ describe('CalculatorComponent', () => {
     component.drawBreakdownCharts();
     expect(consoleSpy).toHaveBeenCalled();
   });
+
+  it('should sanitize negative and NaN values in onFieldChange', () => {
+    const saveSpy = spyOn(carbonService, 'saveEntryField').and.callThrough();
+    component.onFieldChange('transport', 'milesDriven', -100);
+    expect(component.form.transport.milesDriven).toBe(0);
+    expect(saveSpy).toHaveBeenCalledWith('transport', 'milesDriven', 0);
+
+    component.onFieldChange('transport', 'milesDriven', NaN);
+    expect(component.form.transport.milesDriven).toBe(0);
+  });
+
+  it('should enforce upper bounds in onFieldChange', () => {
+    component.onFieldChange('transport', 'milesDriven', 20000);
+    expect(component.form.transport.milesDriven).toBe(10000);
+
+    component.onFieldChange('transport', 'publicTransportHours', 200);
+    expect(component.form.transport.publicTransportHours).toBe(168);
+
+    component.onFieldChange('energy', 'electricityKwh', 200000);
+    expect(component.form.energy.electricityKwh).toBe(100000);
+
+    component.onFieldChange('energy', 'gasTherm', 20000);
+    expect(component.form.energy.gasTherm).toBe(10000);
+
+    component.onFieldChange('energy', 'renewablePercent', 150);
+    expect(component.form.energy.renewablePercent).toBe(100);
+
+    component.onFieldChange('shopping', 'monthlySpend', 2000000);
+    expect(component.form.shopping.monthlySpend).toBe(1000000);
+
+    component.onFieldChange('travel', 'flightHours', 10000);
+    expect(component.form.travel.flightHours).toBe(8760);
+  });
+
+  it('should validate string types in onFieldChange', () => {
+    component.onFieldChange('transport', 'carType', 'gas');
+    expect(component.form.transport.carType).toBe('gas');
+
+    component.onFieldChange('transport', 'carType', 'invalid-car');
+    expect(component.form.transport.carType).toBe('none');
+
+    component.onFieldChange('diet', 'dietType', 'vegan');
+    expect(component.form.diet.dietType).toBe('vegan');
+
+    component.onFieldChange('diet', 'dietType', 'invalid-diet');
+    expect(component.form.diet.dietType).toBe('average');
+
+    component.onFieldChange('shopping', 'categoryType', 'minimal');
+    expect(component.form.shopping.categoryType).toBe('minimal');
+
+    component.onFieldChange('shopping', 'categoryType', 'invalid-category');
+    expect(component.form.shopping.categoryType).toBe('average');
+  });
+
+  it('should handle null/missing fields during loadLatestEntryData', () => {
+    carbonService.entries.set([]);
+    component.loadLatestEntryData();
+    expect(component.form.transport.milesDriven).toBe(0);
+
+    carbonService.entries.set([{
+      entryId: 'e1',
+      date: '2026-06'
+    } as any]);
+    component.loadLatestEntryData();
+    expect(component.form.transport.milesDriven).toBe(0);
+    expect(component.form.transport.carType).toBe('none');
+    expect(component.form.diet.dietType).toBe('average');
+  });
+
+  it('should return immediately in drawBreakdownCharts if no recent entry exists', () => {
+    carbonService.entries.set([]);
+    expect(component.drawBreakdownCharts()).toBeUndefined();
+  });
 });

@@ -1,14 +1,20 @@
 <div class="calculator-container glass-panel">
 
   <!-- STEP PROGRESS INDICATOR -->
-  <div class="stepper-header">
+  <div class="stepper-header" role="navigation" aria-label="Calculator Steps">
     <div *ngFor="let step of steps" 
          class="step-indicator" 
          [class.active]="currentStep === step.num" 
          [class.completed]="currentStep > step.num"
-         (click)="setStep(step.num)">
+         (click)="setStep(step.num)"
+         tabindex="0"
+         role="button"
+         [attr.aria-label]="'Go to step ' + step.num + ': ' + step.label"
+         [attr.aria-current]="currentStep === step.num ? 'step' : null"
+         (keydown.enter)="setStep(step.num)"
+         (keydown.space)="setStep(step.num); $event.preventDefault()">
       <div class="step-icon-wrapper">
-        <span class="material-symbols-outlined">{{ step.icon }}</span>
+        <span class="material-symbols-outlined" aria-hidden="true">{{ step.icon }}</span>
       </div>
       <span class="step-label">{{ step.label }}</span>
     </div>
@@ -17,41 +23,73 @@
   <div class="stepper-content">
     
     <!-- STEP 1: TRANSPORTATION -->
-    <div *ngIf="currentStep === 1" class="step-card fade-in">
-      <h2>Transportation Settings</h2>
+    <div *ngIf="currentStep === 1" class="step-card fade-in" role="region" aria-labelledby="step1-title">
+      <h2 id="step1-title">Transportation Settings</h2>
       <p class="step-subtitle">Let's estimate your transport emissions based on commute patterns and fuel type.</p>
       
       <div class="form-group">
         <div class="form-label-row">
-          <label class="form-label">Monthly Driving Miles</label>
+          <label class="form-label" for="milesDriven">Monthly Driving Miles</label>
           <span class="field-badge">{{ form.transport.milesDriven }} miles</span>
         </div>
-        <input type="range" min="0" max="3000" step="50" 
+        <input type="range" id="milesDriven" min="0" max="3000" step="50" 
                [(ngModel)]="form.transport.milesDriven" 
                (change)="onFieldChange('transport', 'milesDriven', form.transport.milesDriven)"
                class="form-slider" />
       </div>
 
       <div class="form-group">
-        <label class="form-label">Car Engine Type</label>
-        <div class="option-grid">
-          <div class="option-card" [class.selected]="form.transport.carType === 'gas'" (click)="selectOption('transport', 'carType', 'gas')">
-            <span class="material-symbols-outlined option-icon">local_gas_station</span>
+        <span class="form-label">Car Engine Type</span>
+        <div class="option-grid" role="radiogroup" aria-label="Car Engine Type">
+          <div class="option-card" 
+               [class.selected]="form.transport.carType === 'gas'" 
+               (click)="selectOption('transport', 'carType', 'gas')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.transport.carType === 'gas'"
+               aria-label="Gasoline: Standard combustion engine"
+               (keydown.enter)="selectOption('transport', 'carType', 'gas')"
+               (keydown.space)="selectOption('transport', 'carType', 'gas'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">local_gas_station</span>
             <h4>Gasoline</h4>
             <p>Standard combustion engine</p>
           </div>
-          <div class="option-card" [class.selected]="form.transport.carType === 'hybrid'" (click)="selectOption('transport', 'carType', 'hybrid')">
-            <span class="material-symbols-outlined option-icon">electric_car</span>
+          <div class="option-card" 
+               [class.selected]="form.transport.carType === 'hybrid'" 
+               (click)="selectOption('transport', 'carType', 'hybrid')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.transport.carType === 'hybrid'"
+               aria-label="Hybrid: Gas and electric drivetrain"
+               (keydown.enter)="selectOption('transport', 'carType', 'hybrid')"
+               (keydown.space)="selectOption('transport', 'carType', 'hybrid'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">electric_car</span>
             <h4>Hybrid</h4>
             <p>Gas & electric drivetrain</p>
           </div>
-          <div class="option-card" [class.selected]="form.transport.carType === 'electric'" (click)="selectOption('transport', 'carType', 'electric')">
-            <span class="material-symbols-outlined option-icon">ev_station</span>
+          <div class="option-card" 
+               [class.selected]="form.transport.carType === 'electric'" 
+               (click)="selectOption('transport', 'carType', 'electric')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.transport.carType === 'electric'"
+               aria-label="Electric: Zero tailpipe emissions"
+               (keydown.enter)="selectOption('transport', 'carType', 'electric')"
+               (keydown.space)="selectOption('transport', 'carType', 'electric'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">ev_station</span>
             <h4>Electric (EV)</h4>
             <p>Zero tailpipe emissions</p>
           </div>
-          <div class="option-card" [class.selected]="form.transport.carType === 'none'" (click)="selectOption('transport', 'carType', 'none')">
-            <span class="material-symbols-outlined option-icon">directions_walk</span>
+          <div class="option-card" 
+               [class.selected]="form.transport.carType === 'none'" 
+               (click)="selectOption('transport', 'carType', 'none')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.transport.carType === 'none'"
+               aria-label="No Car: Rely on public transit or walking"
+               (keydown.enter)="selectOption('transport', 'carType', 'none')"
+               (keydown.space)="selectOption('transport', 'carType', 'none'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">directions_walk</span>
             <h4>No Car</h4>
             <p>Rely on public transit or walking</p>
           </div>
@@ -60,10 +98,10 @@
 
       <div class="form-group">
         <div class="form-label-row">
-          <label class="form-label">Weekly Public Transit (Hours)</label>
+          <label class="form-label" for="publicTransitHours">Weekly Public Transit (Hours)</label>
           <span class="field-badge">{{ form.transport.publicTransportHours }} hours</span>
         </div>
-        <input type="range" min="0" max="40" step="1" 
+        <input type="range" id="publicTransitHours" min="0" max="40" step="1" 
                [(ngModel)]="form.transport.publicTransportHours" 
                (change)="onFieldChange('transport', 'publicTransportHours', form.transport.publicTransportHours)"
                class="form-slider" />
@@ -71,16 +109,16 @@
     </div>
 
     <!-- STEP 2: HOME ENERGY -->
-    <div *ngIf="currentStep === 2" class="step-card fade-in">
-      <h2>Home Energy Consumption</h2>
+    <div *ngIf="currentStep === 2" class="step-card fade-in" role="region" aria-labelledby="step2-title">
+      <h2 id="step2-title">Home Energy Consumption</h2>
       <p class="step-subtitle">Your home grid electricity and heating choices play a massive role in your total emissions.</p>
       
       <div class="form-group">
         <div class="form-label-row">
-          <label class="form-label">Monthly Electricity (kWh)</label>
+          <label class="form-label" for="electricityKwh">Monthly Electricity (kWh)</label>
           <span class="field-badge">{{ form.energy.electricityKwh }} kWh</span>
         </div>
-        <input type="range" min="0" max="2000" step="25" 
+        <input type="range" id="electricityKwh" min="0" max="2000" step="25" 
                [(ngModel)]="form.energy.electricityKwh" 
                (change)="onFieldChange('energy', 'electricityKwh', form.energy.electricityKwh)"
                class="form-slider" />
@@ -88,10 +126,10 @@
 
       <div class="form-group">
         <div class="form-label-row">
-          <label class="form-label">Monthly Natural Gas (Therms)</label>
+          <label class="form-label" for="gasTherm">Monthly Natural Gas (Therms)</label>
           <span class="field-badge">{{ form.energy.gasTherm }} Therms</span>
         </div>
-        <input type="range" min="0" max="150" step="5" 
+        <input type="range" id="gasTherm" min="0" max="150" step="5" 
                [(ngModel)]="form.energy.gasTherm" 
                (change)="onFieldChange('energy', 'gasTherm', form.energy.gasTherm)"
                class="form-slider" />
@@ -99,10 +137,10 @@
 
       <div class="form-group">
         <div class="form-label-row">
-          <label class="form-label">Renewable Energy Mix (%)</label>
+          <label class="form-label" for="renewablePercent">Renewable Energy Mix (%)</label>
           <span class="field-badge">{{ form.energy.renewablePercent }}% Green</span>
         </div>
-        <input type="range" min="0" max="100" step="10" 
+        <input type="range" id="renewablePercent" min="0" max="100" step="10" 
                [(ngModel)]="form.energy.renewablePercent" 
                (change)="onFieldChange('energy', 'renewablePercent', form.energy.renewablePercent)"
                class="form-slider" />
@@ -110,30 +148,62 @@
     </div>
 
     <!-- STEP 3: DIET & FOOD -->
-    <div *ngIf="currentStep === 3" class="step-card fade-in">
-      <h2>Dietary Footprint</h2>
+    <div *ngIf="currentStep === 3" class="step-card fade-in" role="region" aria-labelledby="step3-title">
+      <h2 id="step3-title">Dietary Footprint</h2>
       <p class="step-subtitle">Agriculture is a heavy contributor to climate change. How does your diet look?</p>
 
       <div class="form-group">
-        <label class="form-label">Primary Food Habits</label>
-        <div class="option-grid">
-          <div class="option-card" [class.selected]="form.diet.dietType === 'meat-heavy'" (click)="selectOption('diet', 'dietType', 'meat-heavy')">
-            <span class="material-symbols-outlined option-icon">dinner_dining</span>
+        <span class="form-label">Primary Food Habits</span>
+        <div class="option-grid" role="radiogroup" aria-label="Primary Food Habits">
+          <div class="option-card" 
+               [class.selected]="form.diet.dietType === 'meat-heavy'" 
+               (click)="selectOption('diet', 'dietType', 'meat-heavy')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.diet.dietType === 'meat-heavy'"
+               aria-label="Meat Heavy: Consume meat daily"
+               (keydown.enter)="selectOption('diet', 'dietType', 'meat-heavy')"
+               (keydown.space)="selectOption('diet', 'dietType', 'meat-heavy'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">dinner_dining</span>
             <h4>Meat Heavy</h4>
             <p>Consume meat daily (beef, pork)</p>
           </div>
-          <div class="option-card" [class.selected]="form.diet.dietType === 'average'" (click)="selectOption('diet', 'dietType', 'average')">
-            <span class="material-symbols-outlined option-icon">brunch_dining</span>
+          <div class="option-card" 
+               [class.selected]="form.diet.dietType === 'average'" 
+               (click)="selectOption('diet', 'dietType', 'average')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.diet.dietType === 'average'"
+               aria-label="Balanced / Average: Average mix of meats and plants"
+               (keydown.enter)="selectOption('diet', 'dietType', 'average')"
+               (keydown.space)="selectOption('diet', 'dietType', 'average'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">brunch_dining</span>
             <h4>Balanced / Average</h4>
             <p>Average mix of meats & plant food</p>
           </div>
-          <div class="option-card" [class.selected]="form.diet.dietType === 'vegetarian'" (click)="selectOption('diet', 'dietType', 'vegetarian')">
-            <span class="material-symbols-outlined option-icon">egg_alt</span>
+          <div class="option-card" 
+               [class.selected]="form.diet.dietType === 'vegetarian'" 
+               (click)="selectOption('diet', 'dietType', 'vegetarian')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.diet.dietType === 'vegetarian'"
+               aria-label="Vegetarian: No meat, consume dairy/eggs"
+               (keydown.enter)="selectOption('diet', 'dietType', 'vegetarian')"
+               (keydown.space)="selectOption('diet', 'dietType', 'vegetarian'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">egg_alt</span>
             <h4>Vegetarian</h4>
             <p>No meat, but consume dairy/eggs</p>
           </div>
-          <div class="option-card" [class.selected]="form.diet.dietType === 'vegan'" (click)="selectOption('diet', 'dietType', 'vegan')">
-            <span class="material-symbols-outlined option-icon">eco</span>
+          <div class="option-card" 
+               [class.selected]="form.diet.dietType === 'vegan'" 
+               (click)="selectOption('diet', 'dietType', 'vegan')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.diet.dietType === 'vegan'"
+               aria-label="Vegan: Strictly plant-based nutrition"
+               (keydown.enter)="selectOption('diet', 'dietType', 'vegan')"
+               (keydown.space)="selectOption('diet', 'dietType', 'vegan'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">eco</span>
             <h4>Vegan</h4>
             <p>Strictly plant-based nutrition</p>
           </div>
@@ -142,36 +212,60 @@
     </div>
 
     <!-- STEP 4: SHOPPING -->
-    <div *ngIf="currentStep === 4" class="step-card fade-in">
-      <h2>Consumer Shopping Habits</h2>
+    <div *ngIf="currentStep === 4" class="step-card fade-in" role="region" aria-labelledby="step4-title">
+      <h2 id="step4-title">Consumer Shopping Habits</h2>
       <p class="step-subtitle">The manufacturing, packaging, and freight of new goods generates significant lifecycle carbon.</p>
 
       <div class="form-group">
         <div class="form-label-row">
-          <label class="form-label">Monthly Retail Spend ($)</label>
+          <label class="form-label" for="monthlySpend">Monthly Retail Spend ($)</label>
           <span class="field-badge">${{ form.shopping.monthlySpend }} / month</span>
         </div>
-        <input type="range" min="0" max="2500" step="50" 
+        <input type="range" id="monthlySpend" min="0" max="2500" step="50" 
                [(ngModel)]="form.shopping.monthlySpend" 
                (change)="onFieldChange('shopping', 'monthlySpend', form.shopping.monthlySpend)"
                class="form-slider" />
       </div>
 
       <div class="form-group">
-        <label class="form-label">Consumption Lifestyle</label>
-        <div class="option-grid">
-          <div class="option-card" [class.selected]="form.shopping.categoryType === 'minimal'" (click)="selectOption('shopping', 'categoryType', 'minimal')">
-            <span class="material-symbols-outlined option-icon">shopping_cart_off</span>
+        <span class="form-label">Consumption Lifestyle</span>
+        <div class="option-grid" role="radiogroup" aria-label="Consumption Lifestyle">
+          <div class="option-card" 
+               [class.selected]="form.shopping.categoryType === 'minimal'" 
+               (click)="selectOption('shopping', 'categoryType', 'minimal')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.shopping.categoryType === 'minimal'"
+               aria-label="Minimalist: Buy only essentials, repurpose old items"
+               (keydown.enter)="selectOption('shopping', 'categoryType', 'minimal')"
+               (keydown.space)="selectOption('shopping', 'categoryType', 'minimal'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">shopping_cart_off</span>
             <h4>Minimalist</h4>
             <p>Buy only essentials, repurpose old items</p>
           </div>
-          <div class="option-card" [class.selected]="form.shopping.categoryType === 'average'" (click)="selectOption('shopping', 'categoryType', 'average')">
-            <span class="material-symbols-outlined option-icon">local_mall</span>
+          <div class="option-card" 
+               [class.selected]="form.shopping.categoryType === 'average'" 
+               (click)="selectOption('shopping', 'categoryType', 'average')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.shopping.categoryType === 'average'"
+               aria-label="Standard Consumer: Average retail spending"
+               (keydown.enter)="selectOption('shopping', 'categoryType', 'average')"
+               (keydown.space)="selectOption('shopping', 'categoryType', 'average'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">local_mall</span>
             <h4>Standard Consumer</h4>
             <p>Average retail spending and upgrade patterns</p>
           </div>
-          <div class="option-card" [class.selected]="form.shopping.categoryType === 'heavy'" (click)="selectOption('shopping', 'categoryType', 'heavy')">
-            <span class="material-symbols-outlined option-icon">storefront</span>
+          <div class="option-card" 
+               [class.selected]="form.shopping.categoryType === 'heavy'" 
+               (click)="selectOption('shopping', 'categoryType', 'heavy')"
+               tabindex="0"
+               role="radio"
+               [attr.aria-checked]="form.shopping.categoryType === 'heavy'"
+               aria-label="Heavy Consumer: Frequent upgrades, fast fashion, deliveries"
+               (keydown.enter)="selectOption('shopping', 'categoryType', 'heavy')"
+               (keydown.space)="selectOption('shopping', 'categoryType', 'heavy'); $event.preventDefault()">
+            <span class="material-symbols-outlined option-icon" aria-hidden="true">storefront</span>
             <h4>Heavy Consumer</h4>
             <p>Frequent upgrades, fast fashion, deliveries</p>
           </div>
@@ -180,16 +274,16 @@
     </div>
 
     <!-- STEP 5: AIR TRAVEL -->
-    <div *ngIf="currentStep === 5" class="step-card fade-in">
-      <h2>Aviation Travel</h2>
+    <div *ngIf="currentStep === 5" class="step-card fade-in" role="region" aria-labelledby="step5-title">
+      <h2 id="step5-title">Aviation Travel</h2>
       <p class="step-subtitle">High-altitude aircraft emissions have an outsized impact on climate change. Let's record your flying habits.</p>
 
       <div class="form-group">
         <div class="form-label-row">
-          <label class="form-label">Annual Flight Duration (Hours)</label>
+          <label class="form-label" for="flightHours">Annual Flight Duration (Hours)</label>
           <span class="field-badge">{{ form.travel.flightHours }} hours</span>
         </div>
-        <input type="range" min="0" max="150" step="2" 
+        <input type="range" id="flightHours" min="0" max="150" step="2" 
                [(ngModel)]="form.travel.flightHours" 
                (change)="onFieldChange('travel', 'flightHours', form.travel.flightHours)"
                class="form-slider" />
@@ -197,24 +291,24 @@
     </div>
 
     <!-- STEP 6: RESULTS & SUMMARY -->
-    <div *ngIf="currentStep === 6" class="step-card fade-in">
+    <div *ngIf="currentStep === 6" class="step-card fade-in" role="region" aria-labelledby="step6-title">
       <div class="results-header">
-        <div class="result-ring">
+        <div class="result-ring" aria-live="polite">
           <span class="result-number">{{ carbonService.recentEntry()?.totalCO2e || 0 }}</span>
           <span class="result-lbl">kg CO₂e / month</span>
         </div>
         
-        <div class="result-headline">
-          <h2>Your Footprint Profile</h2>
+        <div class="results-headline">
+          <h2 id="step6-title">Your Footprint Profile</h2>
           <p>Calculations verified via Cloud Function using standard EPA constants.</p>
           
           <div class="results-badges">
             <div class="res-badge">
-              <span class="material-symbols-outlined text-cyan">electric_car</span>
+              <span class="material-symbols-outlined text-cyan" aria-hidden="true">electric_car</span>
               <span>EV Ready: No</span>
             </div>
             <div class="res-badge">
-              <span class="material-symbols-outlined text-amber">local_fire_department</span>
+              <span class="material-symbols-outlined text-amber" aria-hidden="true">local_fire_department</span>
               <span>Streak Active</span>
             </div>
           </div>
@@ -226,9 +320,39 @@
         <div #breakdownChart class="results-chart-box">
           <!-- Donut chart render -->
         </div>
+        
+        <!-- Screen reader accessible table for breakdown chart -->
+        <table class="sr-only" summary="Your monthly carbon footprint breakdown by category">
+          <caption>Carbon Footprint Breakdown</caption>
+          <thead>
+            <tr><th scope="col">Category</th><th scope="col">Emissions (kg CO2e)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Transportation</td><td>{{ carbonService.recentEntry()?.breakdown?.transport || 0 }} kg</td></tr>
+            <tr><td>Home Energy</td><td>{{ carbonService.recentEntry()?.breakdown?.energy || 0 }} kg</td></tr>
+            <tr><td>Diet</td><td>{{ carbonService.recentEntry()?.breakdown?.diet || 0 }} kg</td></tr>
+            <tr><td>Shopping</td><td>{{ carbonService.recentEntry()?.breakdown?.shopping || 0 }} kg</td></tr>
+            <tr><td>Air Travel</td><td>{{ carbonService.recentEntry()?.breakdown?.travel || 0 }} kg</td></tr>
+          </tbody>
+        </table>
+
         <div #comparisonChart class="results-chart-box">
           <!-- Comparison bar chart render -->
         </div>
+
+        <!-- Screen reader accessible table for comparison chart -->
+        <table class="sr-only" summary="Comparison of your annual emissions to averages and climate limits">
+          <caption>Annual Emissions Comparison</caption>
+          <thead>
+            <tr><th scope="col">Emissions Target</th><th scope="col">kg CO2e / Year</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Your Profile (Est. Annual)</td><td>{{ (carbonService.recentEntry()?.totalCO2e || 0) * 12 }} kg</td></tr>
+            <tr><td>US National Average</td><td>16000 kg</td></tr>
+            <tr><td>Paris Agreement Limit</td><td>2000 kg</td></tr>
+          </tbody>
+        </table>
+
       </div>
     </div>
 
@@ -236,23 +360,23 @@
 
   <!-- BOTTOM STEPPER ACTIONS -->
   <div class="stepper-actions">
-    <button class="btn-secondary" (click)="prevStep()" [disabled]="currentStep === 1">
-      <span class="material-symbols-outlined">chevron_left</span>
+    <button class="btn-secondary" (click)="prevStep()" [disabled]="currentStep === 1" aria-label="Previous Step">
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
       <span>Previous</span>
     </button>
     
-    <div class="autosave-tag">
-      <span class="material-symbols-outlined loader-spin">sync</span>
+    <div class="autosave-tag" aria-live="polite">
+      <span class="material-symbols-outlined loader-spin" aria-hidden="true">sync</span>
       <span>Autosaving to Firestore</span>
     </div>
 
-    <button class="btn-premium" (click)="nextStep()" *ngIf="currentStep < 6">
+    <button class="btn-premium" (click)="nextStep()" *ngIf="currentStep < 6" aria-label="Continue to Next Step">
       <span>Continue</span>
-      <span class="material-symbols-outlined">chevron_right</span>
+      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
     </button>
     <button class="btn-premium" routerLink="/advisor" *ngIf="currentStep === 6">
       <span>Get AI Reduction Advice</span>
-      <span class="material-symbols-outlined">psychology</span>
+      <span class="material-symbols-outlined" aria-hidden="true">psychology</span>
     </button>
   </div>
 

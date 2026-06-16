@@ -79,6 +79,14 @@ export class CalculatorComponent implements OnInit, AfterViewChecked {
           flightHours: entry.travel?.flightHours ?? 0
         }
       };
+    } else {
+      this.form = {
+        transport: { milesDriven: 0, carType: 'none', publicTransportHours: 0 },
+        energy: { electricityKwh: 0, gasTherm: 0, renewablePercent: 0 },
+        diet: { dietType: 'average' },
+        shopping: { monthlySpend: 0, categoryType: 'average' },
+        travel: { flightHours: 0 }
+      };
     }
   }
 
@@ -102,14 +110,48 @@ export class CalculatorComponent implements OnInit, AfterViewChecked {
     }
   }
 
-  // Field level blur and change handlers (autosave to Firestore via LocalStorage service wrapper)
+  // Field level blur and change handlers (autosave to Firestore via LocalStorage service wrapper with range security checks)
   onFieldChange(category: string, field: string, value: any) {
-    this.carbonService.saveEntryField(category, field, value);
+    let sanitizedValue = value;
+
+    if (typeof value === 'number') {
+      if (value < 0 || isNaN(value)) {
+        sanitizedValue = 0;
+      }
+      // Apply upper bounds matching validation schemas
+      if (field === 'milesDriven' && value > 10000) sanitizedValue = 10000;
+      if (field === 'publicTransportHours' && value > 168) sanitizedValue = 168;
+      if (field === 'electricityKwh' && value > 100000) sanitizedValue = 100000;
+      if (field === 'gasTherm' && value > 10000) sanitizedValue = 10000;
+      if (field === 'renewablePercent' && value > 100) sanitizedValue = 100;
+      if (field === 'monthlySpend' && value > 1000000) sanitizedValue = 1000000;
+      if (field === 'flightHours' && value > 8760) sanitizedValue = 8760;
+    } else if (field === 'carType') {
+      const validTypes = ['electric', 'hybrid', 'gas', 'none'];
+      if (!validTypes.includes(value)) sanitizedValue = 'none';
+    } else if (field === 'dietType') {
+      const validDiets = ['vegan', 'vegetarian', 'average', 'meat-heavy'];
+      if (!validDiets.includes(value)) sanitizedValue = 'average';
+    } else if (field === 'categoryType') {
+      const validCategories = ['minimal', 'average', 'heavy'];
+      if (!validCategories.includes(value)) sanitizedValue = 'average';
+    }
+
+    // Reflect sanitized values back to the UI form model immediately
+    const categoryObj = (this.form as any)[category];
+    if (categoryObj) {
+      categoryObj[field] = sanitizedValue;
+    }
+
+    this.carbonService.saveEntryField(category, field, sanitizedValue);
   }
 
   // Card select helper
   selectOption(category: string, field: string, value: any) {
-    (this.form as any)[category][field] = value;
+    const categoryObj = (this.form as any)[category];
+    if (categoryObj) {
+      categoryObj[field] = value;
+    }
     this.onFieldChange(category, field, value);
   }
 

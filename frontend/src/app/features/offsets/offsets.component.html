@@ -15,7 +15,13 @@
       <div *ngFor="let proj of filteredProjects()" 
            class="project-card glass-panel hover-card" 
            [class.active-card]="selectedProject()?.offsetId === proj.offsetId"
-           (click)="selectProject(proj)">
+           (click)="selectProject(proj)"
+           tabindex="0"
+           role="button"
+           [attr.aria-label]="proj.name + ': ' + proj.type + ', certified by ' + proj.verificationBody"
+           [attr.aria-pressed]="selectedProject()?.offsetId === proj.offsetId"
+           (keydown.enter)="selectProject(proj)"
+           (keydown.space)="selectProject(proj); $event.preventDefault()">
         
         <div class="project-banner" [class]="proj.type.replace(' ', '-')">
           <span class="material-symbols-outlined banner-icon">

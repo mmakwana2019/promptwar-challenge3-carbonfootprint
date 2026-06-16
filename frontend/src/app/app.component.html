@@ -1,3 +1,5 @@
+<a href="#main-content-start" class="skip-link">Skip to main content</a>
+
 <!-- 1. UNAUTHENTICATED STATE: Onboarding & Login -->
 <div *ngIf="!carbonService.isAuthenticated()" class="login-wrapper">
   <div class="login-container glass-panel">
@@ -100,7 +102,7 @@
   </aside>
 
   <!-- Content Work Area -->
-  <main class="main-content">
+  <main id="main-content-start" class="main-content">
     <header class="content-header">
       <div class="header-title-section">
         <h1>Carbon Footprint Platform</h1>

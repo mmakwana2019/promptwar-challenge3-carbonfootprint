@@ -18,7 +18,7 @@
   /* Text colors */
   --text-primary: #f3f4f6;
   --text-secondary: #9ca3af;
-  --text-muted: #6b7280;
+  --text-muted: #8a92a6;
 
   /* HSL tailored accents */
   --accent-emerald: #10b981;   /* Primary Sustainability Green */
@@ -201,3 +201,50 @@ h1, h2, h3, h4, h5, h6 {
   border-color: rgba(255, 255, 255, 0.15) !important;
   box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.5);
 }
+
+/* Accessibility Skip Link styling */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 10px;
+  background: var(--accent-emerald);
+  color: #fff;
+  padding: 8px 16px;
+  z-index: 9999;
+  transition: top 0.2s ease;
+  font-family: var(--font-family-title);
+  font-weight: 500;
+  border-radius: 4px;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 10px;
+  outline: 2px solid var(--border-focus);
+}
+
+/* Screen reader only helper */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Support for prefers-reduced-motion OS preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-delay: -1ms !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    background-attachment: scroll !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+

@@ -32,6 +32,9 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     if (profile && profile.goals) {
       this.goalPercent = profile.goals.targetPercent || 20;
       this.goalTarget = profile.goals.targetCO2e || 4000;
+    } else {
+      this.goalPercent = 20;
+      this.goalTarget = 4000;
     }
   }
 
