@@ -1,0 +1,100 @@
+<div class="offsets-layout">
+
+  <!-- TYPE FILTER BAR -->
+  <div class="filter-bar glass-panel">
+    <button class="filter-pill" [class.active]="selectedFilter() === 'all'" (click)="setFilter('all')">All Projects</button>
+    <button class="filter-pill" [class.active]="selectedFilter() === 'reforestation'" (click)="setFilter('reforestation')">Reforestation</button>
+    <button class="filter-pill" [class.active]="selectedFilter() === 'renewable energy'" (click)="setFilter('renewable energy')">Renewable Energy</button>
+    <button class="filter-pill" [class.active]="selectedFilter() === 'ocean carbon'" (click)="setFilter('ocean carbon')">Ocean Carbon</button>
+  </div>
+
+  <div class="main-split">
+    
+    <!-- LEFT PANEL: PROJECT LIST -->
+    <div class="projects-grid">
+      <div *ngFor="let proj of filteredProjects()" 
+           class="project-card glass-panel hover-card" 
+           [class.active-card]="selectedProject()?.offsetId === proj.offsetId"
+           (click)="selectProject(proj)">
+        
+        <div class="project-banner" [class]="proj.type.replace(' ', '-')">
+          <span class="material-symbols-outlined banner-icon">
+            {{ proj.type === 'reforestation' ? 'forest' : proj.type === 'ocean carbon' ? 'water' : 'wind_power' }}
+          </span>
+        </div>
+
+        <div class="project-details">
+          <span class="project-tag">{{ proj.type }}</span>
+          <h3>{{ proj.name }}</h3>
+          
+          <div class="project-meta">
+            <div class="meta-item">
+              <span class="material-symbols-outlined">payments</span>
+              <span>${{ proj.pricePerTon }} / ton CO₂e</span>
+            </div>
+            <div class="meta-item">
+              <span class="material-symbols-outlined">verified_user</span>
+              <span>{{ proj.verificationBody }} Certified</span>
+            </div>
+          </div>
+
+          <div class="project-actions">
+            <button class="btn-inspect">
+              <span class="material-symbols-outlined">pin_drop</span>
+              <span>Locate on Map</span>
+            </button>
+            
+            <a [href]="proj.url" target="_blank" class="btn-registry-link" (click)="$event.stopPropagation()">
+              <span>Registry</span>
+              <span class="material-symbols-outlined">open_in_new</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: GEOGRAPHIC PREVIEW MAP -->
+    <div class="map-sidebar">
+      <div class="sidebar-map-card glass-panel">
+        <h3>Project Geographic Location</h3>
+        <p class="subtitle text-secondary">Google Maps Javascript API integration</p>
+
+        <div class="locator-map-container" *ngIf="selectedProject()">
+          <div class="interactive-map-mock">
+            <!-- Simulated target focal grid -->
+            <div class="crosshair-h"></div>
+            <div class="crosshair-v"></div>
+            
+            <div class="focused-pin">
+              <span class="material-symbols-outlined focused-pin-icon">location_on</span>
+              <div class="pulse-ring"></div>
+            </div>
+          </div>
+          
+          <div class="location-metadata">
+            <h4>{{ selectedProject()?.name }}</h4>
+            <div class="coords-row">
+              <span class="coord-label">Latitude:</span>
+              <span class="coord-val">{{ selectedProject()?.location?.lat }}</span>
+            </div>
+            <div class="coords-row">
+              <span class="coord-label">Longitude:</span>
+              <span class="coord-val">{{ selectedProject()?.location?.lng }}</span>
+            </div>
+            <div class="coords-row">
+              <span class="coord-label">Methodology:</span>
+              <span class="coord-val text-cyan">{{ selectedProject()?.verificationBody }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="no-selection-msg" *ngIf="!selectedProject()">
+          <span class="material-symbols-outlined">map_search</span>
+          <p>Select a project card to view its geographic coordinates and registry links.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

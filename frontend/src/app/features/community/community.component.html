@@ -1,0 +1,78 @@
+<div class="community-grid">
+
+  <!-- LEFT PANEL: CHALLENGES & BADGES -->
+  <div class="challenges-and-badges">
+    
+    <!-- ACTIVE CHALLENGES Section -->
+    <div class="challenges-section glass-panel">
+      <h3>Active Monthly Challenges</h3>
+      <p class="subtitle text-secondary">Join collective actions to reduce emissions and compare progress with groups.</p>
+      
+      <div class="challenges-list">
+        <div *ngFor="let ch of carbonService.challenges()" class="challenge-card" [class.joined-border]="isJoined(ch.challengeId)">
+          <div class="ch-left">
+            <div class="ch-icon-circle" [class.diet-bg]="ch.type === 'diet'" [class.trans-bg]="ch.type === 'transport'" [class.energy-bg]="ch.type === 'energy'">
+              <span class="material-symbols-outlined">{{ ch.type === 'diet' ? 'restaurant' : ch.type === 'transport' ? 'directions_car' : 'bolt' }}</span>
+            </div>
+          </div>
+          
+          <div class="ch-right">
+            <div class="ch-details">
+              <h4>{{ ch.title }}</h4>
+              <p>{{ ch.description }}</p>
+              <span class="ch-timeline">Timeline: {{ ch.startDate }} to {{ ch.endDate }}</span>
+            </div>
+            
+            <button class="btn-challenge" [class.btn-joined]="isJoined(ch.challengeId)" (click)="joinChallenge(ch)">
+              <span class="material-symbols-outlined">{{ isJoined(ch.challengeId) ? 'check_circle' : 'add_circle' }}</span>
+              <span>{{ isJoined(ch.challengeId) ? 'Joined' : 'Join Challenge' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENT BADGES Section -->
+    <div class="badges-section glass-panel">
+      <h3>Your Sustainability Badges</h3>
+      <p class="subtitle text-secondary">Earn badges automatically based on carbon tracking data points and AI advisor activities.</p>
+
+      <div class="badges-grid">
+        <div *ngFor="let badge of badges()" class="badge-item" [class.unlocked]="badge.unlocked">
+          <div class="badge-icon-shield">
+            <span class="material-symbols-outlined">{{ badge.icon }}</span>
+          </div>
+          <h4>{{ badge.name }}</h4>
+          <p>{{ badge.desc }}</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL: LEADERBOARD -->
+  <div class="leaderboard-panel glass-panel">
+    <h3>Monthly Leaderboard</h3>
+    <p class="subtitle text-secondary">Anonymized user dashboard comparing verified emission reductions (kg CO₂e saved).</p>
+
+    <div class="leaderboard-list">
+      <div *ngFor="let item of leaderboard()" class="leaderboard-row" [class.user-row]="item.isUser">
+        <div class="row-rank" [class.top-rank]="item.rank <= 3">
+          {{ item.rank }}
+        </div>
+        
+        <div class="row-details">
+          <h4>{{ item.name }} <span *ngIf="item.isUser" class="you-tag">(You)</span></h4>
+          <div class="row-badges">
+            <span *ngFor="let b of item.badges" class="mini-badge-dot" [class]="b"></span>
+          </div>
+        </div>
+
+        <div class="row-reduction">
+          <span>-{{ item.reduction }} kg</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,259 @@
+<div class="calculator-container glass-panel">
+
+  <!-- STEP PROGRESS INDICATOR -->
+  <div class="stepper-header">
+    <div *ngFor="let step of steps" 
+         class="step-indicator" 
+         [class.active]="currentStep === step.num" 
+         [class.completed]="currentStep > step.num"
+         (click)="setStep(step.num)">
+      <div class="step-icon-wrapper">
+        <span class="material-symbols-outlined">{{ step.icon }}</span>
+      </div>
+      <span class="step-label">{{ step.label }}</span>
+    </div>
+  </div>
+
+  <div class="stepper-content">
+    
+    <!-- STEP 1: TRANSPORTATION -->
+    <div *ngIf="currentStep === 1" class="step-card fade-in">
+      <h2>Transportation Settings</h2>
+      <p class="step-subtitle">Let's estimate your transport emissions based on commute patterns and fuel type.</p>
+      
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label">Monthly Driving Miles</label>
+          <span class="field-badge">{{ form.transport.milesDriven }} miles</span>
+        </div>
+        <input type="range" min="0" max="3000" step="50" 
+               [(ngModel)]="form.transport.milesDriven" 
+               (change)="onFieldChange('transport', 'milesDriven', form.transport.milesDriven)"
+               class="form-slider" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Car Engine Type</label>
+        <div class="option-grid">
+          <div class="option-card" [class.selected]="form.transport.carType === 'gas'" (click)="selectOption('transport', 'carType', 'gas')">
+            <span class="material-symbols-outlined option-icon">local_gas_station</span>
+            <h4>Gasoline</h4>
+            <p>Standard combustion engine</p>
+          </div>
+          <div class="option-card" [class.selected]="form.transport.carType === 'hybrid'" (click)="selectOption('transport', 'carType', 'hybrid')">
+            <span class="material-symbols-outlined option-icon">electric_car</span>
+            <h4>Hybrid</h4>
+            <p>Gas & electric drivetrain</p>
+          </div>
+          <div class="option-card" [class.selected]="form.transport.carType === 'electric'" (click)="selectOption('transport', 'carType', 'electric')">
+            <span class="material-symbols-outlined option-icon">ev_station</span>
+            <h4>Electric (EV)</h4>
+            <p>Zero tailpipe emissions</p>
+          </div>
+          <div class="option-card" [class.selected]="form.transport.carType === 'none'" (click)="selectOption('transport', 'carType', 'none')">
+            <span class="material-symbols-outlined option-icon">directions_walk</span>
+            <h4>No Car</h4>
+            <p>Rely on public transit or walking</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label">Weekly Public Transit (Hours)</label>
+          <span class="field-badge">{{ form.transport.publicTransportHours }} hours</span>
+        </div>
+        <input type="range" min="0" max="40" step="1" 
+               [(ngModel)]="form.transport.publicTransportHours" 
+               (change)="onFieldChange('transport', 'publicTransportHours', form.transport.publicTransportHours)"
+               class="form-slider" />
+      </div>
+    </div>
+
+    <!-- STEP 2: HOME ENERGY -->
+    <div *ngIf="currentStep === 2" class="step-card fade-in">
+      <h2>Home Energy Consumption</h2>
+      <p class="step-subtitle">Your home grid electricity and heating choices play a massive role in your total emissions.</p>
+      
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label">Monthly Electricity (kWh)</label>
+          <span class="field-badge">{{ form.energy.electricityKwh }} kWh</span>
+        </div>
+        <input type="range" min="0" max="2000" step="25" 
+               [(ngModel)]="form.energy.electricityKwh" 
+               (change)="onFieldChange('energy', 'electricityKwh', form.energy.electricityKwh)"
+               class="form-slider" />
+      </div>
+
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label">Monthly Natural Gas (Therms)</label>
+          <span class="field-badge">{{ form.energy.gasTherm }} Therms</span>
+        </div>
+        <input type="range" min="0" max="150" step="5" 
+               [(ngModel)]="form.energy.gasTherm" 
+               (change)="onFieldChange('energy', 'gasTherm', form.energy.gasTherm)"
+               class="form-slider" />
+      </div>
+
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label">Renewable Energy Mix (%)</label>
+          <span class="field-badge">{{ form.energy.renewablePercent }}% Green</span>
+        </div>
+        <input type="range" min="0" max="100" step="10" 
+               [(ngModel)]="form.energy.renewablePercent" 
+               (change)="onFieldChange('energy', 'renewablePercent', form.energy.renewablePercent)"
+               class="form-slider" />
+      </div>
+    </div>
+
+    <!-- STEP 3: DIET & FOOD -->
+    <div *ngIf="currentStep === 3" class="step-card fade-in">
+      <h2>Dietary Footprint</h2>
+      <p class="step-subtitle">Agriculture is a heavy contributor to climate change. How does your diet look?</p>
+
+      <div class="form-group">
+        <label class="form-label">Primary Food Habits</label>
+        <div class="option-grid">
+          <div class="option-card" [class.selected]="form.diet.dietType === 'meat-heavy'" (click)="selectOption('diet', 'dietType', 'meat-heavy')">
+            <span class="material-symbols-outlined option-icon">dinner_dining</span>
+            <h4>Meat Heavy</h4>
+            <p>Consume meat daily (beef, pork)</p>
+          </div>
+          <div class="option-card" [class.selected]="form.diet.dietType === 'average'" (click)="selectOption('diet', 'dietType', 'average')">
+            <span class="material-symbols-outlined option-icon">brunch_dining</span>
+            <h4>Balanced / Average</h4>
+            <p>Average mix of meats & plant food</p>
+          </div>
+          <div class="option-card" [class.selected]="form.diet.dietType === 'vegetarian'" (click)="selectOption('diet', 'dietType', 'vegetarian')">
+            <span class="material-symbols-outlined option-icon">egg_alt</span>
+            <h4>Vegetarian</h4>
+            <p>No meat, but consume dairy/eggs</p>
+          </div>
+          <div class="option-card" [class.selected]="form.diet.dietType === 'vegan'" (click)="selectOption('diet', 'dietType', 'vegan')">
+            <span class="material-symbols-outlined option-icon">eco</span>
+            <h4>Vegan</h4>
+            <p>Strictly plant-based nutrition</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: SHOPPING -->
+    <div *ngIf="currentStep === 4" class="step-card fade-in">
+      <h2>Consumer Shopping Habits</h2>
+      <p class="step-subtitle">The manufacturing, packaging, and freight of new goods generates significant lifecycle carbon.</p>
+
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label">Monthly Retail Spend ($)</label>
+          <span class="field-badge">${{ form.shopping.monthlySpend }} / month</span>
+        </div>
+        <input type="range" min="0" max="2500" step="50" 
+               [(ngModel)]="form.shopping.monthlySpend" 
+               (change)="onFieldChange('shopping', 'monthlySpend', form.shopping.monthlySpend)"
+               class="form-slider" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Consumption Lifestyle</label>
+        <div class="option-grid">
+          <div class="option-card" [class.selected]="form.shopping.categoryType === 'minimal'" (click)="selectOption('shopping', 'categoryType', 'minimal')">
+            <span class="material-symbols-outlined option-icon">shopping_cart_off</span>
+            <h4>Minimalist</h4>
+            <p>Buy only essentials, repurpose old items</p>
+          </div>
+          <div class="option-card" [class.selected]="form.shopping.categoryType === 'average'" (click)="selectOption('shopping', 'categoryType', 'average')">
+            <span class="material-symbols-outlined option-icon">local_mall</span>
+            <h4>Standard Consumer</h4>
+            <p>Average retail spending and upgrade patterns</p>
+          </div>
+          <div class="option-card" [class.selected]="form.shopping.categoryType === 'heavy'" (click)="selectOption('shopping', 'categoryType', 'heavy')">
+            <span class="material-symbols-outlined option-icon">storefront</span>
+            <h4>Heavy Consumer</h4>
+            <p>Frequent upgrades, fast fashion, deliveries</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: AIR TRAVEL -->
+    <div *ngIf="currentStep === 5" class="step-card fade-in">
+      <h2>Aviation Travel</h2>
+      <p class="step-subtitle">High-altitude aircraft emissions have an outsized impact on climate change. Let's record your flying habits.</p>
+
+      <div class="form-group">
+        <div class="form-label-row">
+          <label class="form-label">Annual Flight Duration (Hours)</label>
+          <span class="field-badge">{{ form.travel.flightHours }} hours</span>
+        </div>
+        <input type="range" min="0" max="150" step="2" 
+               [(ngModel)]="form.travel.flightHours" 
+               (change)="onFieldChange('travel', 'flightHours', form.travel.flightHours)"
+               class="form-slider" />
+      </div>
+    </div>
+
+    <!-- STEP 6: RESULTS & SUMMARY -->
+    <div *ngIf="currentStep === 6" class="step-card fade-in">
+      <div class="results-header">
+        <div class="result-ring">
+          <span class="result-number">{{ carbonService.recentEntry()?.totalCO2e || 0 }}</span>
+          <span class="result-lbl">kg CO₂e / month</span>
+        </div>
+        
+        <div class="result-headline">
+          <h2>Your Footprint Profile</h2>
+          <p>Calculations verified via Cloud Function using standard EPA constants.</p>
+          
+          <div class="results-badges">
+            <div class="res-badge">
+              <span class="material-symbols-outlined text-cyan">electric_car</span>
+              <span>EV Ready: No</span>
+            </div>
+            <div class="res-badge">
+              <span class="material-symbols-outlined text-amber">local_fire_department</span>
+              <span>Streak Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Donut Chart and Bar Comparison Side by Side -->
+      <div class="results-charts-row">
+        <div #breakdownChart class="results-chart-box">
+          <!-- Donut chart render -->
+        </div>
+        <div #comparisonChart class="results-chart-box">
+          <!-- Comparison bar chart render -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM STEPPER ACTIONS -->
+  <div class="stepper-actions">
+    <button class="btn-secondary" (click)="prevStep()" [disabled]="currentStep === 1">
+      <span class="material-symbols-outlined">chevron_left</span>
+      <span>Previous</span>
+    </button>
+    
+    <div class="autosave-tag">
+      <span class="material-symbols-outlined loader-spin">sync</span>
+      <span>Autosaving to Firestore</span>
+    </div>
+
+    <button class="btn-premium" (click)="nextStep()" *ngIf="currentStep < 6">
+      <span>Continue</span>
+      <span class="material-symbols-outlined">chevron_right</span>
+    </button>
+    <button class="btn-premium" routerLink="/advisor" *ngIf="currentStep === 6">
+      <span>Get AI Reduction Advice</span>
+      <span class="material-symbols-outlined">psychology</span>
+    </button>
+  </div>
+
+</div>

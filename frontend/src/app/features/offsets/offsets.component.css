@@ -1,0 +1,320 @@
+.offsets-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* FILTER BAR PILLS */
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  overflow-x: auto;
+}
+
+.filter-pill {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-glass);
+  color: var(--text-secondary);
+  font-family: var(--font-family-title);
+  font-weight: 500;
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  white-space: nowrap;
+}
+
+.filter-pill:hover {
+  border-color: var(--text-secondary);
+  color: var(--text-primary);
+}
+
+.filter-pill.active {
+  background: var(--grad-primary);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+}
+
+/* MAIN LAYOUT SPLIT */
+.main-split {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 1024px) {
+  .main-split {
+    grid-template-columns: 100%;
+  }
+}
+
+.projects-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* PROJECT CARD */
+.project-card {
+  display: flex;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  cursor: pointer;
+  transition: var(--transition-normal);
+}
+
+@media (max-width: 640px) {
+  .project-card {
+    flex-direction: column;
+  }
+}
+
+.active-card {
+  border-color: var(--accent-emerald) !important;
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+}
+
+.project-banner {
+  width: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background-size: cover;
+}
+
+@media (max-width: 640px) {
+  .project-banner {
+    width: 100%;
+    height: 120px;
+  }
+}
+
+.project-banner.reforestation { background: linear-gradient(135deg, #064e3b 0%, #059669 100%); }
+.project-banner.renewable-energy { background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%); }
+.project-banner.ocean-carbon { background: linear-gradient(135deg, #164e63 0%, #0891b2 100%); }
+
+.banner-icon {
+  font-size: 56px;
+  color: rgba(255,255,255,0.7);
+  filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
+}
+
+.project-details {
+  flex-grow: 1;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.project-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-cyan);
+}
+
+.project-details h3 {
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.project-meta {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.meta-item span {
+  font-size: 16px;
+}
+
+.project-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border-glass);
+  padding-top: 16px;
+}
+
+.btn-inspect {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-family: var(--font-family-title);
+  font-weight: 500;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.project-card:hover .btn-inspect {
+  color: var(--accent-emerald);
+}
+
+.btn-registry-link {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-glass);
+  color: var(--text-primary);
+  font-family: var(--font-family-title);
+  font-weight: 500;
+  font-size: 0.8rem;
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: var(--transition-fast);
+}
+
+.btn-registry-link:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: var(--text-muted);
+}
+
+/* SIDEBAR GEOGRAPHIC MAP */
+.sidebar-map-card {
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  position: sticky;
+  top: 100px;
+}
+
+.sidebar-map-card h3 {
+  font-size: 1.15rem;
+}
+
+.locator-map-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.interactive-map-mock {
+  height: 200px;
+  background: #0d1117;
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+  background-image: 
+    radial-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.crosshair-h {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255,255,255,0.05);
+}
+
+.crosshair-v {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255,255,255,0.05);
+}
+
+.focused-pin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.focused-pin-icon {
+  font-size: 32px;
+  color: var(--accent-rose);
+  filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.6));
+}
+
+.pulse-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-rose);
+  animation: pulse-pin 2s infinite ease-out;
+}
+
+@keyframes pulse-pin {
+  0% { width: 10px; height: 10px; opacity: 1; }
+  100% { width: 60px; height: 60px; opacity: 0; }
+}
+
+.location-metadata {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255,255,255,0.01);
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-glass);
+}
+
+.location-metadata h4 {
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+  color: var(--text-primary);
+}
+
+.coords-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+.coord-label {
+  color: var(--text-muted);
+}
+
+.coord-val {
+  font-family: monospace;
+  color: var(--text-secondary);
+}
+
+.no-selection-msg {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+
+.no-selection-msg span {
+  font-size: 40px;
+  margin-bottom: 12px;
+}

@@ -1,0 +1,116 @@
+<div class="advisor-layout">
+
+  <!-- TOP HEADER BLOCK -->
+  <div class="advisor-header glass-panel">
+    <div class="header-left">
+      <div class="ai-badge">
+        <span class="material-symbols-outlined ai-icon">psychology</span>
+        <span>Vertex AI Gemini 1.5 Pro</span>
+      </div>
+      <h2>AI Carbon reduction Advisor</h2>
+      <p>Custom, data-driven reduction plans compiled from your Firestore lifestyle entries.</p>
+    </div>
+    
+    <button class="btn-premium" (click)="regenerateSuggestions()" [disabled]="isRegenerating()">
+      <span class="material-symbols-outlined" [class.spin-icon]="isRegenerating()">sync</span>
+      <span>{{ isRegenerating() ? 'Analyzing Profile...' : 'Refresh Suggestions' }}</span>
+    </button>
+  </div>
+
+  <!-- LOADING STATE -->
+  <div *ngIf="isRegenerating()" class="loading-state glass-panel">
+    <div class="ai-wave">
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
+    <h3>Consulting Gemini...</h3>
+    <p>Synthesizing climate guidelines, regional variables, and category totals to compute your actions.</p>
+  </div>
+
+  <!-- MAIN LISTING PANEL -->
+  <div *ngIf="!isRegenerating()" class="recommendations-container">
+    
+    <!-- LEFT SIDE: ACTIVE SUGGESTIONS -->
+    <div class="suggestions-list">
+      <div class="section-title">
+        <h3>Pending Actions</h3>
+        <span class="count-badge">{{ activeRecommendations().length }} Available</span>
+      </div>
+
+      <div *ngIf="activeRecommendations().length === 0" class="empty-state glass-panel">
+        <span class="material-symbols-outlined empty-icon">done_all</span>
+        <h4>All Caught Up!</h4>
+        <p>You have accepted or dismissed all pending suggestions. Adjust goals or log new data to compile more.</p>
+      </div>
+
+      <div *ngFor="let rec of activeRecommendations()" class="suggestion-card glass-panel hover-card">
+        <div class="card-left">
+          <div class="category-icon-wrapper">
+            <span class="material-symbols-outlined">{{ getCategoryIcon(rec.category) }}</span>
+          </div>
+        </div>
+
+        <div class="card-right">
+          <div class="card-tags">
+            <span class="tag-pill difficulty-pill" [class]="rec.difficulty">{{ rec.difficulty }}</span>
+            <span class="tag-pill category-pill">{{ rec.category }}</span>
+          </div>
+
+          <h3 class="action-title">{{ rec.action }}</h3>
+          <p class="action-reasoning">{{ rec.reasoning }}</p>
+
+          <div class="card-footer">
+            <div class="impact-badge">
+              <span class="material-symbols-outlined">eco</span>
+              <span>-{{ rec.impactEstimate }} kg CO₂e / mo</span>
+            </div>
+
+            <div class="card-actions">
+              <button class="btn-reject" (click)="rejectAction(rec)" title="Dismiss recommendation">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+              <button class="btn-accept" (click)="acceptAction(rec)">
+                <span class="material-symbols-outlined">check</span>
+                <span>Accept Action</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDE: PROGRESS & ACCEPTED PLAN -->
+    <div class="progress-sidebar">
+      <div class="sidebar-box glass-panel">
+        <h3>Reduction Impact</h3>
+        <div class="impact-summary-ring">
+          <!-- Sum impact of accepted actions -->
+          <span class="impact-sum-value">
+            {{ acceptedRecommendations().length * 28.5 }}
+          </span>
+          <span class="impact-sum-label">kg CO₂e Saved / mo</span>
+        </div>
+
+        <div class="accepted-list">
+          <h4>Your Active Commitments</h4>
+          
+          <div *ngIf="acceptedRecommendations().length === 0" class="no-commitments">
+            <p>Select "Accept Action" on suggestions to start your reduction commitments.</p>
+          </div>
+
+          <div *ngFor="let acc of acceptedRecommendations()" class="accepted-item">
+            <span class="material-symbols-outlined text-emerald">check_circle</span>
+            <div class="accepted-details">
+              <h5>{{ acc.action }}</h5>
+              <span>-{{ acc.impactEstimate }} kg CO₂e/mo</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

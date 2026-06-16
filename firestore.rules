@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper to check if request is by the owner of the document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // App Check validation (can be turned on for strict mode)
+    function hasValidAppCheck() {
+      // For full strict compliance with App Check
+      return request.app != null;
+    }
+
+    // User profile and subcollections rule
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+      
+      match /entries/{entryId} {
+        allow read, write: if isOwner(userId);
+        
+        // Input validation for entries
+        allow create, update: if 
+          request.resource.data.date is string &&
+          request.resource.data.totalCO2e is number &&
+          request.resource.data.totalCO2e >= 0 &&
+          request.resource.data.totalCO2e <= 1000000; // reasonable limit
+      }
+      
+      match /recommendations/{recId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Challenges rules
+    match /challenges/{challengeId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Admin write only (handled via console/functions with admin privileges)
+
+      match /participants/{userId} {
+        allow read: if isAuthenticated();
+        allow write: if isOwner(userId);
+      }
+    }
+
+    // Offsets rules
+    match /offsets/{offsetId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Admin write only
+    }
+  }
+}

@@ -1,0 +1,157 @@
+<div class="dashboard-grid">
+  
+  <!-- 1. STATS ROW -->
+  <div class="stats-row">
+    <!-- Card 1: Footprint -->
+    <div class="stat-card glass-panel hover-card">
+      <div class="stat-icon-wrapper text-emerald">
+        <span class="material-symbols-outlined">co2</span>
+      </div>
+      <div class="stat-details">
+        <span class="stat-label">Your Monthly Avg</span>
+        <h3 class="stat-value">{{ carbonService.userProfile()?.averageCO2e || 0 }} <span class="unit">kg</span></h3>
+        <span class="stat-change text-emerald">
+          <span class="material-symbols-outlined">trending_down</span>
+          <span>-4.2% vs last month</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Card 2: Global Percentile -->
+    <div class="stat-card glass-panel hover-card">
+      <div class="stat-icon-wrapper text-cyan">
+        <span class="material-symbols-outlined">public</span>
+      </div>
+      <div class="stat-details">
+        <span class="stat-label">Global Percentile</span>
+        <h3 class="stat-value">58<span class="unit">th</span></h3>
+        <span class="stat-change text-cyan">
+          <span>Top 42% lowest emissions</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Card 3: Streaks -->
+    <div class="stat-card glass-panel hover-card">
+      <div class="stat-icon-wrapper text-amber">
+        <span class="material-symbols-outlined">local_fire_department</span>
+      </div>
+      <div class="stat-details">
+        <span class="stat-label">Entry Streak</span>
+        <h3 class="stat-value">{{ carbonService.streakCount() }} <span class="unit">months</span></h3>
+        <span class="stat-change text-amber">
+          <span>Kept active on blur autosave</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Card 4: Goal Target -->
+    <div class="stat-card glass-panel hover-card">
+      <div class="stat-icon-wrapper text-violet">
+        <span class="material-symbols-outlined">tour</span>
+      </div>
+      <div class="stat-details">
+        <span class="stat-label">Annual Goal Target</span>
+        <h3 class="stat-value">{{ goalTarget }} <span class="unit">kg</span></h3>
+        <div class="progress-bar-container">
+          <div class="progress-fill" [style.width.%]="goalPercent"></div>
+        </div>
+        <span class="stat-change text-muted">
+          <span>Targeting {{ goalPercent }}% reduction</span>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MAIN DASHBOARD CONTENT -->
+  <div class="chart-and-goals">
+    <!-- Google Chart Trend Lines -->
+    <div class="chart-card glass-panel">
+      <div class="card-header">
+        <h3>Carbon Trend Analysis</h3>
+        <span class="badge-tag">Google Charts API</span>
+      </div>
+      <div #trendChart class="google-chart-container">
+        <!-- Rendered by Google Charts -->
+        <div *ngIf="carbonService.entries().length === 0" class="no-data-msg">
+          <span class="material-symbols-outlined">data_alert</span>
+          <p>Please enter emissions in the Carbon Calculator to populate this trend chart.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Goal Setter Slider Box -->
+    <div class="goals-card glass-panel">
+      <h3>Set Reduction Targets</h3>
+      <p class="card-desc">Configure carbon offset limits and reduction percentages to tune AI suggestions.</p>
+      
+      <form (submit)="$event.preventDefault(); updateGoals()">
+        <div class="form-group">
+          <div class="slider-label-row">
+            <label class="form-label">Reduction Target (%)</label>
+            <span class="slider-value">{{ goalPercent }}%</span>
+          </div>
+          <input type="range" min="5" max="75" step="5" [(ngModel)]="goalPercent" name="goalPercent" class="slider-input" />
+        </div>
+
+        <div class="form-group">
+          <div class="slider-label-row">
+            <label class="form-label">Annual Emission Target (kg CO₂e)</label>
+            <span class="slider-value">{{ goalTarget }} kg</span>
+          </div>
+          <input type="range" min="2000" max="10000" step="250" [(ngModel)]="goalTarget" name="goalTarget" class="slider-input" />
+        </div>
+
+        <button type="submit" class="btn-premium w-full" [disabled]="isSavingGoal">
+          <span class="material-symbols-outlined" *ngIf="!isSavingGoal">save</span>
+          <span class="spinner" *ngIf="isSavingGoal"></span>
+          <span>{{ isSavingGoal ? 'Updating Goals...' : 'Save Carbon Goals' }}</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. GEOGRAPHIC REGIONAL HEATMAP -->
+  <div class="heatmap-card glass-panel">
+    <div class="card-header">
+      <div class="header-left">
+        <h3>Regional Emissions Heatmap</h3>
+        <p class="subtitle">Google Maps Javascript API integration</p>
+      </div>
+      <div class="header-right">
+        <span class="badge-tag status-active">Live Overlay</span>
+      </div>
+    </div>
+
+    <div class="map-mock-container">
+      <!-- Standard Google Maps interactive frame or static rendering -->
+      <div class="map-canvas-mock">
+        <div class="heat-point heat-red" style="top: 30%; left: 40%;"></div>
+        <div class="heat-point heat-orange" style="top: 55%; left: 60%;"></div>
+        <div class="heat-point heat-yellow" style="top: 20%; left: 70%;"></div>
+        
+        <!-- User Location Marker -->
+        <div class="user-map-pin" style="top: 45%; left: 48%;">
+          <span class="material-symbols-outlined pin-icon">person_pin_circle</span>
+          <div class="pin-tooltip">
+            <strong>Your Location</strong>
+            <p>Emissions: {{ carbonService.recentEntry()?.totalCO2e || 635.8 }} kg/mo</p>
+            <p>Regional Avg: {{ regionalAvg }} kg/mo</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="map-legend">
+        <h4>Emissions Intensity Index</h4>
+        <div class="legend-scale">
+          <div class="scale-bar"></div>
+          <div class="scale-labels">
+            <span>Low (Clean)</span>
+            <span>High (Carbon Heavy)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

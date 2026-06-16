@@ -1,0 +1,51 @@
+steps:
+  # 1. Install dependencies
+  - name: 'gcr.io/cloud-builders/npm'
+    args: ['install']
+    id: 'install-deps'
+
+  # 2. Linting check
+  - name: 'gcr.io/cloud-builders/npm'
+    args: ['run', 'lint']
+    id: 'lint-check'
+    waitFor: ['install-deps']
+
+  # 3. Frontend Unit Tests (Jest)
+  - name: 'gcr.io/cloud-builders/npm'
+    args: ['run', 'test:ci']
+    id: 'unit-tests'
+    waitFor: ['install-deps']
+
+  # 4. Firebase Emulator Setup & Integration Tests
+  - name: 'gcr.io/cloud-builders/npm'
+    args: ['run', 'test:integration']
+    id: 'emulator-tests'
+    waitFor: ['install-deps']
+
+  # 5. Production Compilation
+  - name: 'gcr.io/cloud-builders/npm'
+    args: ['run', 'build:prod']
+    id: 'build-prod'
+    waitFor: ['unit-tests', 'emulator-tests']
+
+  # 6. E2E Tests (Playwright)
+  - name: 'mcr.microsoft.com/playwright:v1.40.0-jammy'
+    entrypoint: 'npm'
+    args: ['run', 'e2e']
+    id: 'e2e-tests'
+    waitFor: ['build-prod']
+
+  # 7. Deployment (Firebase Hosting & Functions) - only on main branch
+  - name: 'gcr.io/cloud-builders/npm'
+    entrypoint: 'npx'
+    args: ['firebase', 'deploy', '--only', 'hosting,functions', '--token', '$$FIREBASE_TOKEN']
+    id: 'deploy-prod'
+    secretEnv: ['FIREBASE_TOKEN']
+    waitFor: ['e2e-tests']
+
+secrets:
+  - secretEnv:
+      FIREBASE_TOKEN: 'projects/carbon-footprint-platform/secrets/firebase-deploy-token/versions/latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
